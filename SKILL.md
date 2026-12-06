@@ -1,5 +1,5 @@
 ---
-name: filezcli-enterprise
+name: filez
 description: Filez 企业网盘 CLI 套件，覆盖全文检索、目录浏览、云端阅读、下载、上传、重命名、移动/复制、分享链接。当用户要搜索网盘文件、浏览目录、读取或总结网盘文档、上传下载、归档整理、生成分享链接时使用；提到 Filez、企业网盘、个人空间或 ccp 命令时也应使用。
 version: 0.2.16
 author: filez

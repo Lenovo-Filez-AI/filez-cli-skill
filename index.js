@@ -6,7 +6,7 @@ export const inject = ['skills']
 
 const skillFile = new URL('./SKILL.md', import.meta.url)
 const skill = {
-  name: 'filezcli-enterprise',
+  name: 'filez',
   description: '通过 Filez CLI 搜索、读取、上传、下载、整理和分享企业网盘文件。',
   invocation: { modelInvocable: true, userInvocable: true },
   provider: name,
