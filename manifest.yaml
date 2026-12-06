@@ -1,0 +1,9 @@
+name: filezcli-enterprise
+display_name: Filez 企业网盘套件
+display_name_en: Filez Enterprise Drive Suite
+display_name_zh: Filez 企业网盘套件
+description: Filez enterprise drive CLI suite covering full-text search, folder browsing, cloud reading, downloads, uploads, renaming, moving and copying, and share links.
+description_zh: Filez 企业网盘 CLI 套件，覆盖全文检索、目录浏览、云端阅读、下载、上传、重命名、移动/复制、分享链接等产品能力。
+description_en: Filez enterprise drive CLI suite covering full-text search, folder browsing, cloud reading, downloads, uploads, renaming, moving and copying, and share links.
+version: 0.2.16
+author: filez
