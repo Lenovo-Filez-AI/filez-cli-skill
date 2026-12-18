@@ -1,7 +1,7 @@
 ---
 name: filez
 description: Filez 企业网盘 CLI 套件，覆盖全文检索、目录浏览、云端阅读、下载、上传、重命名、移动/复制、分享链接。当用户要搜索网盘文件、浏览目录、读取或总结网盘文档、上传下载、归档整理、生成分享链接时使用；提到 Filez、企业网盘、个人空间或 ccp 命令时也应使用。
-version: 0.2.16
+version: 0.2.19
 author: filez
 ---
 
@@ -53,6 +53,6 @@ author: filez
 
 ## 独立 Skill 的 CLI 安装与校验
 
-Linux x64、Windows x64 和 macOS x64/arm64 使用 npm 包 `@filez/filez-wb-cli`，最低兼容稳定版本为 0.2.16，推荐最新版。需要当前环境已有 Node.js 20+ 和 npm；缺失时报告前置条件，不自行安装运行时或切换到 WSL。
+Linux x64、Windows x64 和 macOS x64/arm64 使用 npm 包 `@filez/filez-wb-cli@latest`。需要当前环境已有 Node.js 20+ 和 npm；缺失时报告前置条件，不自行安装运行时或切换到 WSL。
 
 仅独立 Skill 模式按 references/runtime.md 确定 `SKILL_DIR`，执行 `FILEZ_CLI=$(sh "${SKILL_DIR}/scripts/bootstrap-cli.sh")`。脚本首次安装或修复时使用 `@latest`，之后最多每 4 小时检查一次更新；输出校验后的原生程序绝对路径。仅用户明确要求立即检查更新时设置 `FILEZ_FORCE_UPDATE=1`。安装失败则停止，不运行残留程序或切换来源。

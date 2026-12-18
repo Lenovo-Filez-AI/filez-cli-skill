@@ -11,8 +11,11 @@ fail() {
 }
 
 [ -n "${SKILL_DIR:-}" ] || fail "SKILL_DIR is required"
-# Minimum compatible stable version, reviewed with this Skill.
-FILEZ_EXPECTED_VERSION="0.2.16"
+[ "$#" -le 1 ] || fail "Usage: bootstrap-cli.sh [--require-auth-device]"
+case "${1:-}" in
+  ""|--require-auth-device) ;;
+  *) fail "Usage: bootstrap-cli.sh [--require-auth-device]" ;;
+esac
 FILEZ_FORCE_UPDATE="${FILEZ_FORCE_UPDATE:-0}"
 case "${FILEZ_FORCE_UPDATE}" in
   0|1) ;;
@@ -63,14 +66,13 @@ fi
 [ -f "$FILEZ_NPM_CLI" ] || fail "Cannot locate npm-cli.js"
 
 FILEZ_INSTALL_ROOT="${SKILL_DIR}/.cli"
-FILEZ_CLI=$(node - "$FILEZ_INSTALL_ROOT" "$FILEZ_EXPECTED_VERSION" "$FILEZ_NPM_CLI" <<'NODE'
+FILEZ_CLI=$(node - "$FILEZ_INSTALL_ROOT" "$FILEZ_NPM_CLI" "${1:-}" <<'NODE'
 const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const prefix = path.resolve(process.argv[2]);
-const minimumVersion = process.argv[3];
-const npmCli = path.resolve(process.argv[4]);
+const npmCli = path.resolve(process.argv[3]);
 const packageName = "@filez/filez-wb-cli";
 const registry = "https://registry.npmjs.org/";
 const stateFile = path.join(prefix, ".filez-update-state.json");
@@ -79,6 +81,7 @@ const lockOwnerFile = path.join(lockDirectory, "owner.json");
 const lockToken = `${process.pid}-${randomUUID()}`;
 const checkInterval = 4 * 60 * 60 * 1000;
 const failureBackoff = 60 * 60 * 1000;
+const requireDevice = process.argv[4] === "--require-auth-device";
 const forceUpdate = process.env.FILEZ_FORCE_UPDATE === "1";
 
 function processIdentity(pid) {
@@ -124,7 +127,8 @@ function localCli() {
     const root = path.join(prefix, "node_modules", packageName);
     const manifestPath = path.join(root, "package.json");
     const data = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-    if (data.name !== packageName || compareVersions(data.version, minimumVersion) < 0) return null;
+    if (data.name !== packageName) return null;
+    stableVersion(data.version);
     delete require.cache[require.resolve(manifestPath)];
     const launcherPath = path.join(root, "bin/filez-wb-cli.cjs");
     delete require.cache[require.resolve(launcherPath)];
@@ -136,7 +140,15 @@ function localCli() {
       windowsHide: true,
     });
     if (result.error || result.status !== 0 || result.signal || result.stdout.trim() !== `filez-wb-cli ${data.version}`) return null;
-    return { version: data.version, binary };
+    let needsDeviceUpdate = false;
+    if (requireDevice) {
+      const probe = spawnSync(binary, ["ccp", "auth-device", "--help"], {
+        stdio: "ignore", timeout: 15000, windowsHide: true,
+        env: { ...process.env, MSYS_NO_PATHCONV: "1" },
+      });
+      needsDeviceUpdate = probe.status !== 0;
+    }
+    return { version: data.version, binary, needsDeviceUpdate };
   } catch {
     return null;
   }
@@ -155,7 +167,7 @@ function npm(args, captureOutput = false) {
 function install(version) {
   const result = npm([
     "install", "--prefix", prefix, `--registry=${registry}`,
-    "--ignore-scripts", "--include=optional", "--save-exact", "--prefer-online", "--no-audit", "--no-fund",
+    "--ignore-scripts", "--include=optional", "--no-save", "--prefer-online", "--no-audit", "--no-fund",
     `${packageName}@${version}`,
   ]);
   if (result.error || result.status !== 0 || result.signal) throw new Error("npm installation failed");
@@ -168,7 +180,7 @@ function latestVersion() {
   ], true);
   if (result.error || result.status !== 0 || result.signal) throw new Error("npm registry query failed");
   const version = JSON.parse(result.stdout);
-  if (compareVersions(version, minimumVersion) < 0) throw new Error("npm latest is below the minimum compatible version");
+  stableVersion(version);
   return version;
 }
 
@@ -291,7 +303,7 @@ try {
   } else {
     const state = readState();
     const cacheIsCurrent = state.version === local.version && state.nextCheckAt > now && state.nextCheckAt <= now + checkInterval;
-    if (forceUpdate || !cacheIsCurrent) {
+    if (forceUpdate || !cacheIsCurrent || local.needsDeviceUpdate) {
       let latest;
       let checkSucceeded = true;
       try {
@@ -310,7 +322,12 @@ try {
       if (checkSucceeded) saveState("checked", local.version, now, checkInterval);
     }
   }
-  process.stdout.write(`${local.binary.replace(/\\/g, "/")}\n`);
+  if (local.needsDeviceUpdate) {
+    process.stderr.write("install-filez-cli: Installed CLI does not support ccp auth-device. Check npm latest before retrying device login.\n");
+    process.exitCode = 1;
+  } else {
+    process.stdout.write(`${local.binary.replace(/\\/g, "/")}\n`);
+  }
 } finally {
   releaseLock();
 }

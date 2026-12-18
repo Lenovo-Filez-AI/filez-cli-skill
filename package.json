@@ -1,11 +1,30 @@
 {
-  "name": "dsh-filez-cli-skill",
-  "version": "0.2.17",
-  "description": "Filez enterprise drive skill for DeepSeek Harness",
+  "name": "@filez/filez-cli-dsh",
+  "description": "Filez enterprise drive CLI suite covering full-text search, folder browsing, cloud reading, downloads, uploads, renaming, moving and copying, and share links.",
   "type": "module",
   "main": "./index.js",
-  "files": ["index.js", "cordis.patch.yml", "SKILL.md", "manifest.yaml", "references", "scripts"],
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "SKILL.md",
+    "manifest.yaml",
+    "references",
+    "scripts",
+    "icon.svg",
+    "locale/*.json"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" }
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "version": "0.2.20",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    ".": "./index.js"
   }
 }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64" role="img" aria-label="Filez 企业网盘套件">
+  <rect width="512" height="512" rx="96" fill="#ffffff"/>
+  <polygon points="160,84 302,84 248,179 106,179" fill="#0a64fa"/>
+  <polygon points="302,84 406,84 352,179 248,179" fill="#0034ad"/>
+  <polygon points="248,179 352,179 264,333 160,333" fill="#17c8b2"/>
+  <polygon points="160,333 264,333 210,428 106,428" fill="#b01c2b"/>
+  <polygon points="264,333 406,333 352,428 210,428" fill="#fd4147"/>
+</svg>
